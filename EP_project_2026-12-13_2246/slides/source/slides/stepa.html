@@ -1,0 +1,17 @@
+<section id="stepa" class="c" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">Phase 2, simulated</p>
+<h2 class="t">Step A: still good at ranking, but risks too low at 15% EP</h2>
+<table class="tbl a" style="--i:1">
+<tr><th style="width:31%">Phase 1 model, unchanged</th><th style="width:21%;text-align:right">AUROC</th><th style="width:24%;text-align:right">Observed / expected, 8.5% EP</th><th style="width:24%;text-align:right">Observed / expected, 15% EP</th></tr>
+<tr class="hlrow"><td>Logistic regression</td><td>0.9925</td><td>0.97</td><td>1.10</td></tr>
+<tr><td>MLP</td><td>0.9926</td><td>0.98</td><td>1.09</td></tr>
+<tr><td>ResNet</td><td>0.9843</td><td>1.00</td><td>1.11</td></tr>
+<tr><td>DCN-V2</td><td>0.9879</td><td>1.03</td><td>1.15</td></tr>
+<tr><td>FT-Transformer</td><td>0.9874</td><td>1.07</td><td>1.17</td></tr>
+<tr><td>TabNet</td><td>0.9840</td><td>0.91</td><td>1.04</td></tr>
+</table>
+<p class="note warn a" style="--i:2;margin-top:28px">Observed / expected above 1 means the model predicted too few ectopic pregnancies: at 15% EP, every model underestimated risk, by 4–17%.</p>
+<p class="src">Synthetic Afghan test cohorts of 50,000 women each. Best possible AUROC with these four inputs: 0.998.</p>
+<aside>Step A asks a simple question: what happens if we take the Phase 1 models to an Afghan hospital and change nothing? On 50,000 synthetic Afghan women they still rank women well. AUROC is almost the same as in Brazil, against a best possible value of 0.998 with these inputs. The problem is calibration. The observed-to-expected ratio divides the number of ectopic pregnancies that really happened by the number the model predicted, which is the sum of its risks. It should be 1. At 8.5% ectopic pregnancy, as in Brazil, it is close to 1. But in the 15% setting every model predicts too few: the observed number exceeded the expected one by 4 to 17%. In other words, the risks a doctor would read off the screen are too low. Fixing that is the job of recalibration with local records, which is Step B.</aside>
+</section>

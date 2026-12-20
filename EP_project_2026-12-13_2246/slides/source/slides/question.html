@@ -1,0 +1,17 @@
+<section id="question" class="c" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">The study</p>
+<h2 class="t">Can deep learning predict ectopic pregnancy at the first visit, and help Afghan hospitals?</h2>
+<p class="lead a" style="--i:1;margin-bottom:36px">Afghanistan has one of the world’s highest maternal death rates: 521 per 100,000 live births in 2023.</p>
+<div class="flow">
+<div class="phase p1 a" style="--i:2;width:640px"><p class="ph">Phase 1 · Brazil</p><h3 class="h3">Real data</h3><p class="pt">2,495 women at an emergency unit. Five deep learning architectures against logistic regression, tested on 499 held-out women.</p></div>
+<svg class="arrow af" style="--i:3" xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80" aria-label="Arrow"><path d="M 18 40 L 92 40" stroke="#0B2545" stroke-width="6" stroke-linecap="round"/><path d="M 80 24 L 104 40 L 80 56 Z" fill="#0B2545"/></svg>
+<div class="phase p2 a" style="--i:4;flex:1"><p class="ph">Phase 2 · Afghanistan</p><h3 class="h3">Simulated, because Afghan records are not yet available</h3>
+<div class="sub"><p class="tag2">A</p><p class="pt">Use the Phase 1 models unchanged</p></div>
+<div class="sub"><p class="tag2">B</p><p class="pt">Recalibrate them with local records</p></div>
+<div class="sub"><p class="tag2">C</p><p class="pt">Add local history variables by transfer learning</p></div>
+</div>
+</div>
+<p class="src">Source: WHO, UNICEF, UNFPA, World Bank Group and UNDESA, Trends in maternal mortality 2000 to 2023 (2025).</p>
+<aside>My research question has two parts. The first is about real data: from the four first-visit findings, can deep learning predict ectopic pregnancy better than the classic method, logistic regression? That is Phase 1, which I ran on a public Brazilian dataset. The second part asks how such a model could reach Afghan hospitals, where maternal mortality is among the highest in the world: 521 deaths per 100,000 live births in 2023. That is Phase 2, and it has three steps. In Step A, I use the models unchanged. In Step B, I recalibrate them with a small number of local records. In Step C, I add local history variables using transfer learning. Afghan patient records are not yet available to me, so Phase 2 is a simulation on a synthetic Afghan cohort. I’ll explain how I built it in a moment.</aside>
+</section>

@@ -1,0 +1,33 @@
+Figure credits for the slides (all from Wikimedia Commons)
+
+1. Uterus, tubes and ovaries: normal and ectopic pregnancy (slides 2 and 4; images/illus_normal.png, images/illus_ectopic.png)
+   "Ectopic Pregnancy" by BruceBlaus, 2015.
+   Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+   Source: https://commons.wikimedia.org/wiki/File:Ectopic_Pregnancy.png
+   Changes: split into its normal and ectopic halves; numbered badges, rings, a route line and a bleeding mark added on the slides.
+
+2. Gestational sac at about 5 weeks (slides 3 and 7; images/us_sac.png)
+   "Ultrasound of embryo at 5 weeks, colored", derivative by Mikael Häggström (2013) of "Embryo at 5 weeks.JPG" by X. Compagnion.
+   Licence: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/
+   Source: https://commons.wikimedia.org/wiki/File:Ultrasound_of_embryo_at_5_weeks,_colored.png
+   Changes: cropped to the scan, the original labels and their lines removed; rings and labels added on the slide.
+
+3. Tubal ectopic pregnancy beside the left ovary (slide 7; images/us_ectopic.png)
+   "Ectopicleftmass" by James Heilman, MD, 2012.
+   Licence: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/
+   Source: https://commons.wikimedia.org/wiki/File:Ectopicleftmass.PNG
+   Changes: cropped (top annotation strip and ruler removed).
+
+4. Blob sign of ectopic pregnancy (slide 7; images/us_blob.png)
+   "Blob sign of ectopic pregnancy" by Mikael Häggström, 2014.
+   Licence: CC0 1.0 (public domain dedication).
+   Source: https://commons.wikimedia.org/wiki/File:Blob_sign_of_ectopic_pregnancy.png
+   Changes: cropped; the labels about an intrauterine device removed and "follicle within the ovary" shortened to "follicle".
+
+The edited versions of figures 1 to 3 keep their original licences (ShareAlike).
+
+5. Demo screenshot (slide 20; images/demo_screenshot.png): a screenshot of this project's own demo page.
+
+Data behind the charts: the study's results files (results/), and for the bars on slide 7 the Brazilian dataset (Savaris, Harvard Dataverse 2021, CC0).
+
+Fonts: Montserrat and Open Sans, SIL Open Font License 1.1 (see ../fonts_license/).

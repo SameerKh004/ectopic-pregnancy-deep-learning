@@ -1,0 +1,6 @@
+variable,published_adj_or,published_95ci_low,published_95ci_high,synthetic_adj_or,inside_ci
+abortion,1.57,1.02,2.42,1.5694484715912258,True
+surgery,1.94,1.15,3.3,1.930123640947727,True
+prior_ep,5.97,0.65,54.5,6.1812928381810295,True
+age_26_35,1.38,0.9,2.11,1.3886960594772724,True
+age_36_plus,1.83,0.88,3.8,1.842745913452366,True

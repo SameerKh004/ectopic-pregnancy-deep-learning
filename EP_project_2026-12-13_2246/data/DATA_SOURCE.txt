@@ -1,0 +1,21 @@
+brazil_ectopic.xlsx
+-------------------
+Public Brazilian dataset used in Phase 1 (2,495 women, 212 with ectopic pregnancy).
+
+Source:   Savaris R. Diagnosing ectopic pregnancy using the Bayes theorem: a retrospective cohort
+          study [dataset]. Harvard Dataverse; 2021. doi:10.7910/DVN/HSCPKZ
+Paper:    Link CA, Maissiat J, Mol BW, Barnhart KT, Savaris RF. Diagnosing ectopic pregnancy using
+          Bayes theorem: a retrospective cohort study. Fertil Steril. 2023;119:78-86.
+Licence:  CC0 (public domain dedication), as released on Harvard Dataverse.
+File:     the original file "ULTRA Rawdata-1.xlsx", renamed to brazil_ectopic.xlsx, the name the
+          main notebook looks for. Unchanged otherwise.
+MD5:      7c5db67e1f9c33c686c8d5bd00d38483 (the notebook checks it)
+
+The main notebook downloads this file itself. If the download fails in Colab, upload this file to
+the Colab files panel before running the notebook.
+
+Kabul data
+----------
+No Afghan patient records were used. The synthetic Afghan cohorts are generated from the published
+aggregate figures of Atta N, Aram F, Naseri N, Sahak M. Risk factors for ectopic pregnancy: a
+multi-center case control study. Research Square [preprint]; 2021. doi:10.21203/rs.3.rs-136639/v1

@@ -1,0 +1,30 @@
+<section id="stepb" class="c alt" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">Phase 2, simulated</p>
+<h2 class="t">Step B: recalibration needs about 500 local records</h2>
+<div style="display:grid;grid-template-columns:1180px minmax(0,1fr);gap:40px;align-items:start">
+<div class="chartbox af" style="--i:1;width:1180px;height:520px">
+<svg style="position:absolute;left:60px;top:0" xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" aria-label="Calibration slope of the MLP after recalibration with 50 to 1,000 local records, 15% setting. With 50 records the slope ranges from 0.24 to 1.49; with 500 records from 0.83 to 1.10; with 1,000 from 0.89 to 1.08. The mean approaches the ideal of 1, as does logistic regression."><g stroke="#DCE4EF" stroke-width="2"><path d="M 0 30 L 1100 30 M 0 330 L 1100 330 M 160 0 L 160 420"/></g><path d="M 259 32.5 L 435 58.0 L 611 123.4 L 844 149.4 L 1021 156.6 L 1021 213.9 L 844 229.8 L 611 298.0 L 435 383.9 L 259 407.8 Z" fill="#90CAF9" fill-opacity="0.45"><animate attributeName="fill-opacity" from="0" to="0.45" dur="1.6s" begin="0s"/></path><path d="M 0 180 L 1100 180" stroke="#0B2545" stroke-width="3" stroke-dasharray="10 8"/><path d="M 844 0 L 844 420" stroke="#C2185B" stroke-width="4" stroke-dasharray="6 6"/><path d="M 259 254.4 L 435 223.5 L 611 185.1 L 844 184.8 L 1021 178.8" fill="none" stroke="#8A99AD" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.6s" begin="0s"/></path><path d="M 259 258.3 L 435 213.3 L 611 194.4 L 844 185.4 L 1021 181.5" fill="none" stroke="#1565C0" stroke-width="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" begin="0s"/></path><circle cx="259" cy="258.3" r="9" fill="#1565C0"/><circle cx="435" cy="213.3" r="9" fill="#1565C0"/><circle cx="611" cy="194.4" r="9" fill="#1565C0"/><circle cx="844" cy="185.4" r="9" fill="#1565C0"/><circle cx="1021" cy="181.5" r="9" fill="#1565C0"/><circle cx="70" cy="255.6" r="11" fill="#1565C0"/><circle cx="70" cy="118.5" r="10" fill="#8A99AD"/></svg>
+<p class="axl" style="left:0;top:14px;width:48px;text-align:right">1.5</p>
+<p class="axl" style="left:0;top:164px;width:48px;text-align:right">1.0</p>
+<p class="axl" style="left:0;top:314px;width:48px;text-align:right">0.5</p>
+<p class="axl" style="left:70px;top:436px;width:120px;text-align:center">Unchanged</p>
+<p class="axl" style="left:259px;top:436px;width:120px;text-align:center">50</p>
+<p class="axl" style="left:435px;top:436px;width:120px;text-align:center">100</p>
+<p class="axl" style="left:611px;top:436px;width:120px;text-align:center">200</p>
+<p class="axl" style="left:844px;top:436px;width:120px;text-align:center">500</p>
+<p class="axl" style="left:1021px;top:436px;width:120px;text-align:center">1,000</p>
+<p class="axt" style="left:330px;top:478px">Local records used to recalibrate (log scale)</p>
+<p class="tag" style="left:924px;top:14px">500 records</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="key a" style="--i:2"><div class="sw band"></div><p class="kt">MLP, 5th–95th percentile of 20 repeats</p></div>
+<div class="key a" style="--i:3"><div class="sw"></div><p class="kt">MLP, mean</p></div>
+<div class="key a" style="--i:4"><div class="sw grey"></div><p class="kt">Logistic regression, mean</p></div>
+<div class="key a" style="--i:5"><div class="sw dash"></div><p class="kt">Ideal calibration slope of 1</p></div>
+<p class="note a" style="--i:6">With 50–200 records the slope still swings widely. From 500 it settles: 0.83–1.10 for the MLP.</p>
+</div>
+</div>
+<p class="src">Synthetic Afghan setting with 15% EP; 20 recalibrations at each size.</p>
+<aside>Step B recalibrates each Phase 1 model with a small number of local records. Recalibration keeps the model’s ordering of women and refits just two numbers on the local data: one moves all the risks up or down, and the other stretches or squeezes them. I refitted on 50 to 1,000 local women, 20 times at each size, in the 15% setting. The chart shows the calibration slope, where 1 is ideal. The blue dot on the left is the unchanged MLP at 0.75, and the grey dot is unchanged logistic regression at 1.21. With only 50 records, the recalibrated slope can land anywhere from 0.24 to 1.49, so with too few records recalibration makes the model worse about as often as it makes it better. As the number of records grows, the band narrows. At 500 records the 5th to 95th percentile is 0.83 to 1.10, and all the models, logistic regression included, behave alike. So my practical message for Afghan hospitals is to collect about 500 local records, roughly 75 ectopic pregnancies at a 15% rate, before trusting a recalibrated model.</aside>
+</section>

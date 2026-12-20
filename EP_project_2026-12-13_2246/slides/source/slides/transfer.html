@@ -1,0 +1,21 @@
+<section id="transfer" class="c" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">Phase 2, simulated</p>
+<h2 class="t">Step C: transfer learning reuses the Phase 1 network</h2>
+<div class="tdiag">
+<svg class="af" style="--i:2;position:absolute;left:0;top:0" xmlns="http://www.w3.org/2000/svg" width="1664" height="430" viewBox="0 0 1664 430" aria-label="Arrows: first-visit facts into the Phase 1 network, then to a plus node, then to the risk"><defs><marker id="tah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#0B2545"/></marker></defs><g fill="none" stroke="#0B2545" stroke-width="5" marker-end="url(#tah)"><path d="M 334 115 L 422 115"/><path d="M 994 115 C 1046 115, 1046 196, 1084 204"/><path d="M 1174 220 L 1252 220"/></g></svg>
+<svg class="fragment" data-fragment-index="1" style="position:absolute;left:0;top:0" xmlns="http://www.w3.org/2000/svg" width="1664" height="430" viewBox="0 0 1664 430" aria-label="Dashed arrows: history variables into the new branch, then to the plus node"><defs><marker id="tbh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#C2185B"/></marker></defs><g fill="none" stroke="#C2185B" stroke-width="5" stroke-dasharray="12 8" marker-end="url(#tbh)"><path d="M 334 335 L 422 335"/><path d="M 994 335 C 1046 335, 1046 246, 1084 238"/></g></svg>
+<div class="tbox a" style="--i:1;left:0;top:40px;width:334px;height:150px"><p class="tt">First-visit facts</p><p class="td">Risk factor, symptoms, scan, hCG</p></div>
+<div class="tbox p1 a" style="--i:2;left:430px;top:20px;width:564px;height:190px"><p class="tt">Phase 1 network, trained in Brazil</p><p class="td">Keeps what it learned; fine-tuned slowly, at one tenth of its learning rate</p></div>
+<div class="tbox fragment" data-fragment-index="1" style="left:0;top:250px;width:334px;height:170px"><p class="tt">Kabul history</p><p class="td">8 variables, such as age, past abortion, surgery and a previous EP</p></div>
+<div class="tbox new fragment" data-fragment-index="1" style="left:430px;top:240px;width:564px;height:190px"><p class="tt">New history branch</p><p class="td">Embeddings → 32 units → 1 output. Starts at zero, so training begins exactly at the Phase 1 model</p></div>
+<p class="plus ap" style="--i:3;left:1084px;top:175px">+</p>
+<div class="tbox out a" style="--i:4;left:1260px;top:140px;width:404px;height:160px"><p class="tt">Risk of EP</p><p class="td">Phase 1 score plus the branch’s correction</p></div>
+</div>
+<div class="tcompare fragment" data-fragment-index="2">
+<div class="card top" style="padding:22px 28px"><p class="h3" style="font-size:28px">Transfer</p><p class="txt">Start from the Phase 1 network and fine-tune it with the new branch on local records.</p></div>
+<div class="card" style="padding:22px 28px;border-top:8px solid #8A99AD"><p class="h3" style="font-size:28px">From scratch</p><p class="txt">Same architecture and settings, random starting weights, local records only.</p></div>
+</div>
+<p class="src">Branch learning rate 0.001; Phase 1 part at one tenth of its tuned learning rate. The same design works for all five architectures.</p>
+<aside>Step C asks how to add new local variables, here the Kabul history, when there are only a few local records. Transfer learning keeps the whole Phase 1 network, which already knows how the four first-visit facts relate to ectopic pregnancy. [click] A small new branch reads the eight history variables: age, gravidity, parity, previous abortion, previous surgery, previous ectopic pregnancy, residence and occupation. Its output is added to the Phase 1 network’s score, the logit. The branch’s last layer starts at zero, so on the first day the model is exactly the Phase 1 model, and it can only move on from there. During fine-tuning the old network moves slowly, at one tenth of its tuned learning rate, while the new branch learns faster, at 0.001. [click] The alternative is training from scratch: the same architecture, but starting from random weights and using only the local records. Think of an experienced doctor who moves to a new hospital: she picks up the local patterns much faster than a new graduate would.</aside>
+</section>

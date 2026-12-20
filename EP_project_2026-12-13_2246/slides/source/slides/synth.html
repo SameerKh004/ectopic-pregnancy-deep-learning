@@ -1,0 +1,15 @@
+<section id="synth" class="c" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">Phase 2, simulated</p>
+<h2 class="t">No Afghan records yet, so I built a synthetic cohort</h2>
+<div class="flow" style="gap:0;align-items:center">
+<div style="display:flex;flex-direction:column;gap:24px;width:700px">
+<div class="phase p1 a" style="--i:1"><p class="ph">Kabul history · Atta et al., 2021</p><p class="pt">457 women in Kabul maternity hospitals: 159 with ectopic pregnancy, 298 controls. A generator reproduces their history.</p></div>
+<div class="phase p1 a" style="--i:2"><p class="ph">First-visit findings · Brazil</p><p class="pt">Risk factor, symptoms, scan and hCG copied from the 499 held-out Brazilian women with the same outcome.</p></div>
+</div>
+<svg class="arrow af" style="--i:3" xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80" aria-label="Arrow"><path d="M 18 40 L 92 40" stroke="#0B2545" stroke-width="6" stroke-linecap="round"/><path d="M 80 24 L 104 40 L 80 56 Z" fill="#0B2545"/></svg>
+<div class="phase p2 a" style="--i:4;flex:1"><p class="ph">Each synthetic Afghan woman</p><h3 class="h3">Outcome, Kabul history and first-visit findings, with her true risk known exactly</h3><p class="pt">All 24 published Kabul figures fall inside their 95% intervals. Two settings: 8.5% ectopic pregnancy, as in Brazil, and 15%, assumed.</p></div>
+</div>
+<p class="src">Sources: Atta et al., Research Square 2021 (preprint); Prentice and Pyke, Biometrika 1979; D’Orazio et al., Statistical Matching, 2006.</p>
+<aside>Phase 2 needs Afghan data, which I don’t have yet, so I built a synthetic Afghan cohort. The history part comes from the Kabul case-control study by Atta and colleagues: 457 women in five Kabul maternity hospitals, 159 of them with an ectopic pregnancy. My generator reproduces their published tables; all 24 published proportions, means and odds ratios fall inside their 95% confidence intervals. The first-visit findings are copied from the 499 held-out Brazilian women with the same outcome, so no Phase 1 model has seen them before. The two parts are linked only through the outcome, which is the standard assumption in statistical matching, and a previous ectopic pregnancy always sets the risk factor to yes. Because I built the data myself, I know each woman’s true risk exactly. That gives me a ceiling, the oracle, to judge every model against. I used two settings: 8.5% ectopic pregnancy, the real Brazilian rate, and 15%, which imagines a hospital where women arrive later and sicker. The 15% figure was not measured anywhere; it is an assumption. From this slide on, every number is simulated.</aside>
+</section>

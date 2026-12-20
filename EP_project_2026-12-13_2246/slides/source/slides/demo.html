@@ -1,0 +1,18 @@
+<section id="demo" class="c" data-transition="fade">
+<div class="bar"></div>
+<p class="eyebrow">Live demo</p>
+<h2 class="t">Let’s try the trained models on a patient</h2>
+<div class="demogrid">
+<img class="shot ap" style="--i:1" src="/_blob/8ab53b5ec8dfb50d157124e1c24d5fdf" alt="Screenshot of the live demo page: the woman’s risk factor, symptoms, first ultrasound and hCG are chosen on the left, and the six models’ predicted risks are shown on the right, 57.3% for the MLP and 50.2% for logistic regression">
+<div>
+<h3 class="h3 a" style="--i:2;margin-bottom:22px">Enter a woman’s four findings</h3>
+<div class="dl2">
+<div class="dli a" style="--i:3"><div class="dot"></div><p class="dt">The five networks run in the browser from their saved weights: 484,302 numbers, plus logistic regression.</p></div>
+<div class="dli a" style="--i:4"><div class="dot"></div><p class="dt">Its Phase 2 section scores synthetic Afghan women against their true risk and reruns Step B live.</p></div>
+<div class="dli a" style="--i:5"><div class="dot"></div><p class="dt">Works offline: EP_live_demo.html</p></div>
+<div class="dli a" style="--i:6"><div class="dot"></div><p class="dt">For teaching, not for clinical use.</p></div>
+</div>
+</div>
+</div>
+<aside>Now I’d like to show you the models working. [Switch to EP_live_demo.html; it runs without internet.] These are the real trained models. The page holds every weight of the five networks from my Colab run, plus the logistic regression, and it computes each prediction right here in the browser. It reproduces the test results to four decimals. [Suggested order: Clear ectopic signs, where all models are near 99%. Intrauterine pregnancy seen, all below 0.3%. Inconclusive scan with no risk factor, about 1 to 3%. Inconclusive scan with a risk factor, where the models disagree, from 36 to 73%.] This grey zone is exactly where prediction is hard: 12 Brazilian women had these findings, and 7 of them had an ectopic pregnancy. [Then take a patient from the audience. Next, scroll to the Phase 2 section, which uses the synthetic Afghan cohorts. Click Scenario B, then Pick a random woman.] Because the data are synthetic, we know her true risk, and we can compare it with each model’s risk, first from the four findings and then with her history. The whole-cohort table shows Step A, the unchanged models against the best possible, and the Step C logistic regressions. [Finally, run Step B with 50 local records, then with 500.] You can see the 5th to 95th range of the calibration slope narrow from very wide to roughly 0.8 to 1.1. [The five Step C deep models appear after loading phase2_models.json from the export notebook.]</aside>
+</section>

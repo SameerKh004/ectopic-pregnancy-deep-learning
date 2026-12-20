@@ -1,0 +1,57 @@
+{
+ "MLP": {
+  "d_emb": 2,
+  "n_layers": 2,
+  "d_hidden": 32,
+  "dropout": 0.2,
+  "lr": 0.0012980129938824757,
+  "batch_size": 64,
+  "weight_decay": 4.5187189475346714e-05,
+  "epochs": 78
+ },
+ "ResNet": {
+  "d_emb": 4,
+  "d": 128,
+  "hidden_factor": 2,
+  "n_blocks": 2,
+  "drop_hidden": 0.2,
+  "drop_res": 0.0,
+  "lr": 0.001,
+  "weight_decay": 1e-05,
+  "batch_size": 128,
+  "epochs": 35
+ },
+ "DCN-V2": {
+  "d_emb": 4,
+  "n_cross": 3,
+  "n_deep": 2,
+  "d_deep": 64,
+  "dropout": 0.2,
+  "lr": 0.0009981266640514874,
+  "batch_size": 256,
+  "weight_decay": 2.4416820898130465e-05,
+  "epochs": 52
+ },
+ "FT-Transformer": {
+  "d_token": 128,
+  "n_blocks": 3,
+  "n_heads": 4,
+  "ffn_factor": 1.3333333333333333,
+  "dropout": 0.3,
+  "lr": 0.00042229268772741175,
+  "batch_size": 64,
+  "weight_decay": 0.000702402144041627,
+  "epochs": 18
+ },
+ "TabNet": {
+  "d_emb": 4,
+  "n_d": 8,
+  "n_steps": 3,
+  "gamma": 1.0,
+  "lambda_sparse": 0.0,
+  "lr": 0.0020361115556989185,
+  "batch_size": 128,
+  "weight_decay": 7.278156914277492e-05,
+  "epochs": 40
+ }
+}

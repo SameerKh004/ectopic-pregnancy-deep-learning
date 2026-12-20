@@ -1,0 +1,80 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T17:19:10Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Deep learning for ectopic pregnancy prediction",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "normal",
+  "sac",
+  "ectopic",
+  "stakes",
+  "firstvisit",
+  "scan",
+  "question",
+  "data",
+  "models",
+  "learn",
+  "judge",
+  "p1auroc",
+  "p1calib",
+  "synth",
+  "stepa",
+  "stepb",
+  "transfer",
+  "stepc",
+  "demo",
+  "limits",
+  "conclusion",
+  "nextsteps",
+  "thanks",
+  "refs"
+ ],
+ "sections": {
+  "s1": {
+   "description": "Title",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Background: normal and ectopic pregnancy, the gestational sac on ultrasound, why it matters and what the first visit shows",
+   "start": "normal"
+  },
+  "s3": {
+   "description": "The study: question, data, the five architectures, and how the models learn and are judged",
+   "start": "question"
+  },
+  "s4": {
+   "description": "Phase 1 results on the 499 held-out Brazilian women",
+   "start": "p1auroc"
+  },
+  "s5": {
+   "description": "Phase 2, simulated on a synthetic Afghan cohort",
+   "start": "synth"
+  },
+  "s6": {
+   "description": "Live demo, limitations, conclusions and references",
+   "start": "demo"
+  }
+ },
+ "faces": {
+  "montserrat": {
+   "family": "Montserrat",
+   "href": "https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&display=swap"
+  },
+  "open-sans": {
+   "family": "Open Sans",
+   "href": "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

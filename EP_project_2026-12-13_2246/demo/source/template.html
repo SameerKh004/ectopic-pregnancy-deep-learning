@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ectopic pregnancy risk demo</title>
+<meta name="claude:search" content="A live demonstration of six trained prediction models for ectopic pregnancy risk at a woman's first visit, with a simulated second phase on synthetic Afghan data. The user picks the risk factor, symptoms, first ultrasound finding and hCG result and every model computes the risk in the page; a second section compares the models with each synthetic woman's true risk and recalibrates them. It looks like a calm clinical decision-support card, a risk calculator for research and teaching.">
+<!--FONT-->
+<style>
+/* VOICE: clinical and calm; a research demo, not a medical device.
+   IDEA: a decision-support card filled in at the first visit, then a simulation bench for Afghan data.
+   PICTURE: the live result, large, beside the form, with one bar per model.
+   COLOUR and TYPE: white ground, near-black ink, one deep teal for the deep models; Source Sans 3 with system fallbacks.
+   LAYOUT: title band; form left and result right; then the Phase 2 bench; stacked on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--soft:light-dark(#56616b,#9fb0b6);--line:light-dark(#e1e6e9,#24323a);--card:light-dark(#f5f8f9,#132026);--teal:light-dark(#0b5d63,#5fc3c9);--grey:light-dark(#8a949c,#7f8f96);--chip:light-dark(#ffffff,#0f1a1f);--coral:light-dark(#a8432a,#f08a6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;padding-bottom:64px}
+.band{padding:clamp(18px,2.6vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.head{border-bottom:1px solid var(--line)}
+.head h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05}
+.head p{margin:10px 0 0;max-width:72ch;color:var(--soft)}
+.warn{display:inline-block;margin-top:12px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+</style>
+<header class="band head"><div class="wrap">
+  <h1>Ectopic pregnancy risk at the first visit</h1>
+  <p>Live demo of the six Phase 1 models from the MSc project, trained on a public Brazilian dataset of 2,495 women, and of the simulated Phase 2 on synthetic Afghan data. Every model computes its risk here, in this page.</p>
+  <span class="warn">For research and teaching only. Not for clinical decisions.</span>
+</div></header>
+
+<style>
+.app .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.app .wrap{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
+@media(min-width:901px){.result{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:700;margin-bottom:6px;padding:0}
+.hint{font-size:14px;color:var(--soft);margin:-2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;font-size:16px}
+.chips input:checked+span{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal);font-weight:700}
+.chips input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.ex p{width:100%;margin:0;font-size:14px;color:var(--soft)}
+button,.filebtn{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.filebtn:hover{border-color:var(--teal)}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+.big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 32px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.cap{margin:0 0 8px;font-weight:700}
+.big .lab{font-size:15px;color:var(--soft)}
+.big .num{font-size:clamp(52px,7vw,84px);line-height:1;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+.big .sub .num{font-size:clamp(30px,3.4vw,40px);color:var(--ink)}
+.rows{margin:16px 0 0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;padding:5px 0}
+.rows .nm{line-height:1.25}.rows .nm small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--teal);transition:width .35s ease}
+.rows li.classic .bar i{background:var(--grey)}
+.rows .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.note{margin:14px 0 0}
+.note+.note{margin-top:8px;color:var(--soft)}
+@media(max-width:420px){.rows li{grid-template-columns:7.6em minmax(0,1fr) 4.2em}}
+.peek{position:fixed;left:50%;bottom:12px;z-index:5;transform:translate(-50%,calc(100% + 24px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;box-shadow:0 8px 28px rgb(0 0 0/.28);transition:transform .25s ease;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.peek.on{transform:translate(-50%,0)}
+.peek b{font-size:21px}
+@media(max-width:480px){.peek .rng{display:none}}
+</style>
+<main class="band app" id="app"><div class="wrap">
+  <form class="card" id="form" autocomplete="off">
+    <fieldset><legend>Risk factor</legend>
+      <p class="hint">Previous tubal surgery, previous ectopic pregnancy, pelvic inflammatory disease or infertility</p>
+      <div class="chips" data-var="0"></div></fieldset>
+    <fieldset><legend>Symptoms</legend><div class="chips" data-var="1"></div></fieldset>
+    <fieldset><legend>First transvaginal ultrasound</legend>
+      <p class="hint">Normal, free fluid alone and adnexal mass alone count as inconclusive scans</p>
+      <div class="chips" data-var="2"></div></fieldset>
+    <fieldset><legend>hCG</legend><div class="chips" data-var="3"></div></fieldset>
+    <div class="ex"><p>Example women</p></div>
+  </form>
+
+  <section class="card result" aria-live="polite" aria-label="Predicted risk">
+    <p class="cap">Predicted risk of ectopic pregnancy</p>
+    <div class="big">
+      <div><div class="lab">Deep learning (MLP)</div><div class="num" id="mainNum">…</div></div>
+      <div class="sub"><div class="lab">Logistic regression</div><div class="num" id="lrNum">…</div></div>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <p class="note" id="spread">Loading the trained models…</p>
+    <p class="note" id="observed"></p>
+  </section>
+</div></main>
+<div class="peek" id="peek" aria-hidden="true"></div>
+
+<style>
+.p2{border-top:1px solid var(--line);background:linear-gradient(var(--card),var(--bg) 320px)}
+.p2 .wrap{display:grid;gap:clamp(16px,2.4vw,28px)}
+.p2 h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1}
+.lead2{margin:8px 0 0;max-width:80ch;color:var(--soft)}
+.p2 .card{background:var(--bg)}
+.p2 h3{font-size:19px;margin:0 0 12px}
+.p2grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,2.4vw,28px);align-items:start}
+@media(max-width:960px){.p2grid{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.status{font-size:15px;color:var(--soft);margin:10px 0 0}
+.status.err{color:var(--coral)}
+.status.ok{color:var(--teal)}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:14px 0 6px}
+.hgrid label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--soft)}
+.p2 input[type=number]{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:0 22px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:44px}
+.checks input{width:22px;height:22px;accent-color:var(--teal)}
+.sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.sel .k{font-size:15px;color:var(--soft);width:6.5em}
+.findings{font-size:15px;color:var(--soft);margin:10px 0 0}
+.truth{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.truth .lab{font-size:15px;color:var(--soft);max-width:16em}
+.truth .num{font-size:clamp(38px,4.6vw,54px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.truth .num.sm{font-size:clamp(26px,3vw,32px);color:var(--soft)}
+.outcome{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;border-radius:999px;font-size:15px;font-weight:700;border:1.5px solid var(--line)}
+.outcome.yes{border-color:var(--coral);color:var(--coral)}
+.outcome.no{border-color:var(--teal);color:var(--teal)}
+.tw{overflow-x:auto}
+.tbl2{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl2 th,.tbl2 td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl2 th{font-size:14px;color:var(--soft);font-weight:600;white-space:normal;vertical-align:bottom}
+.tbl2 th:first-child,.tbl2 td:first-child{text-align:left;white-space:normal}
+.tbl2 tr.grp td{font-weight:700;color:var(--ink);padding-top:16px;text-align:left;white-space:normal}
+.tbl2 td.na{color:var(--soft)}
+.small{font-size:15px;color:var(--soft);max-width:80ch}
+</style>
+<section class="band p2" id="phase2"><div class="wrap">
+  <div>
+    <h2>Phase 2 on synthetic Afghan data (simulated)</h2>
+    <p class="lead2">Every record here is synthetic. The Kabul history comes from a generator that reproduces the published Kabul study; the first-visit findings come from the 499 held-out Brazilian women. Because the data were built, each woman's true risk is known, so every model can be measured against the best possible.</p>
+  </div>
+
+  <div class="card">
+    <h3>1. Choose the data</h3>
+    <div class="row">
+      <button type="button" data-cohort="A" aria-pressed="false">Scenario A: 8.5% ectopic</button>
+      <button type="button" data-cohort="B" aria-pressed="false">Scenario B: 15% ectopic</button>
+      <label class="filebtn">Load a CSV file<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+      <label class="filebtn">Load Phase 2 models<input type="file" id="p2File" accept=".json,application/json"></label>
+    </div>
+    <p class="status" id="cohortStatus" aria-live="polite">Loading the synthetic cohorts…</p>
+    <p class="status" id="p2Status" aria-live="polite">Step C deep models: not loaded yet. Run EP_phase2_export_colab.ipynb in Colab, then load the phase2_models.json it downloads.</p>
+  </div>
+
+  <div class="p2grid">
+    <div class="card">
+      <h3>2. One synthetic woman</h3>
+      <div class="row"><button type="button" id="pick">Pick a random woman</button><span class="outcome" id="outcome" hidden></span></div>
+      <p class="findings" id="findings"></p>
+      <div class="hgrid">
+        <label>Age<input type="number" id="hAge" min="15" max="50" value="27" inputmode="numeric"></label>
+        <label>Gravidity<input type="number" id="hGrav" min="1" max="20" value="3" inputmode="numeric"></label>
+        <label>Parity<input type="number" id="hPar" min="0" max="18" value="1" inputmode="numeric"></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="hAb"> Previous abortion</label>
+        <label><input type="checkbox" id="hSu"> Previous abdominal or pelvic surgery</label>
+        <label><input type="checkbox" id="hEp"> Previous ectopic pregnancy</label>
+      </div>
+      <div class="sel"><span class="k">Residence</span><button type="button" data-res="0">Kabul</button><button type="button" data-res="1">Province</button></div>
+      <div class="sel"><span class="k">Occupation</span><button type="button" data-occ="0">Housewife</button><button type="button" data-occ="1">Employee</button><button type="button" data-occ="2">Student</button></div>
+      <div class="truth" aria-live="polite">
+        <div><div class="lab">True risk, known because the data are synthetic</div><div class="num" id="trueNum">…</div></div>
+        <div><div class="lab">Best possible from the four first-visit findings alone</div><div class="num sm" id="trueP1">…</div></div>
+      </div>
+      <div class="tw"><table class="tbl2"><thead><tr><th>Model</th><th>Four findings (Phase 1)</th><th>With Kabul history (Step C)</th></tr></thead><tbody id="womanRows"></tbody></table></div>
+      <p class="small" style="margin-top:10px">Step C models were trained on 1,200 local records from the scenario A pool, as in the study.</p>
+    </div>
+
+    <div class="card">
+      <h3>3. The whole cohort</h3>
+      <div class="tw"><table class="tbl2"><thead><tr><th>Model</th><th>AUROC</th><th>AUROC, inconclusive scans</th><th>Observed / expected</th><th>Calibration slope</th></tr></thead><tbody id="cohortRows"></tbody></table></div>
+      <p class="status" id="cohortNote">Choose the data above.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Step B: recalibrate the Phase 1 models with local records</h3>
+    <p class="small" style="margin:0 0 12px">Each draw takes local records at random from the scenario's separate pool of 20,000 women, refits each model's calibration on them, and measures the result on the 50,000-woman test cohort, as in the study. Twenty draws show how much the result depends on which records you happen to collect.</p>
+    <div class="row" id="nRow"><span class="small" style="margin-right:6px">Local records</span>
+      <button type="button" data-n="50">50</button><button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="500" aria-pressed="true">500</button><button type="button" data-n="1000">1,000</button>
+      <button type="button" id="runB" style="margin-left:8px">Run 20 recalibrations</button></div>
+    <div class="tw" style="margin-top:12px"><table class="tbl2"><thead><tr><th>Model</th><th>Calibration slope, unchanged</th><th>Slope after: mean (5th–95th percentile)</th><th>Observed / expected, unchanged</th><th>Observed / expected after: mean (5th–95th)</th></tr></thead><tbody id="stepBRows"></tbody></table></div>
+    <p class="status" id="stepBStatus" aria-live="polite">An ideal slope and ratio are 1.</p>
+  </div>
+</div></section>
+
+<style>
+.more .wrap{display:grid;gap:14px}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
+details[open]{padding-bottom:18px}
+</style>
+<section class="band more"><div class="wrap">
+  <details>
+    <summary>How this demo works</summary>
+    <ul class="small">
+      <li>All six Phase 1 models run in this page from their trained weights, exported from the Colab run of 7 December 2026 (phase1_models.pt). On the 499 held-out women they reproduce that run's test metrics to four decimals (one calibration intercept differs in the last digit).</li>
+      <li>The Phase 1 models were trained on 1,996 Brazilian women and tested on the other 499. Their risks assume the Brazilian setting, where 8.5% of the women had an ectopic pregnancy.</li>
+      <li>The two built-in scenarios are the synthetic Afghan cohorts of the same Colab run (the synthetic_afghan_*.csv files in the results folder). A loaded CSV needs the same columns.</li>
+      <li>A synthetic woman's true risk uses the simulation's own formula; on the built-in cohorts it reproduces the study's true-risk AUROC and observed/expected ratio exactly. The two Step C logistic regressions are refitted here exactly as in the notebook and reproduce its Step C values.</li>
+      <li>The Step C deep models come from phase2_models.json, made by EP_phase2_export_colab.ipynb; on loading, the page checks its predictions against the ones PyTorch made.</li>
+      <li>Calibration slopes are fitted exactly here, so they can differ from the paper's tables in the second decimal.</li>
+    </ul>
+  </details>
+</div></section>
+
+<!--MODELS_JS-->
+<!--ASSETS-->
+<script>
+{
+  const VARS = [
+    {name: "Risk factor", opts: ["No", "Yes"]},
+    {name: "Symptoms", opts: ["No symptoms", "Bleeding", "Pain", "Pain and bleeding"]},
+    {name: "Ultrasound", opts: ["Intrauterine pregnancy", "Normal", "Free fluid", "Adnexal mass", "Free fluid with adnexal mass", "Ectopic gestational sac", "Ectopic fetal heartbeat"]},
+    {name: "hCG", opts: ["Positive test only", "Below 2,000 mIU/mL", "2,000 mIU/mL or above"]},
+  ];
+  const EXAMPLES = [
+    {label: "Clear ectopic signs", x: [1, 3, 4, 2]},
+    {label: "Intrauterine pregnancy seen", x: [0, 1, 0, 0]},
+    {label: "Inconclusive scan, no risk factor", x: [0, 2, 1, 1]},
+    {label: "Inconclusive scan with a risk factor", x: [1, 3, 2, 1]},
+  ];
+  const ORDER = ["MLP", "ResNet", "DCN-V2", "FT-Transformer", "TabNet", "Logistic regression"];
+  const TABLE_ORDER = ["Logistic regression", "MLP", "ResNet", "DCN-V2", "FT-Transformer", "TabNet"];
+  const DEEP = ["MLP", "ResNet", "DCN-V2", "FT-Transformer", "TabNet"];
+  const AUROC = {"MLP": "0.9926", "ResNet": "0.9838", "DCN-V2": "0.9876", "FT-Transformer": "0.9868", "TabNet": "0.9837", "Logistic regression": "0.9925"};
+  const ASSET_MB = "__ASSET_MB__";
+  let x = EXAMPLES[3].x.slice();
+  let P = null, A = null;
+
+  const fmt = p => !isFinite(p) ? "—" : p < 0.0005 ? "<0.1%" : p > 0.9995 ? ">99.9%" : (100 * p).toFixed(1) + "%";
+  const sig = v => 1 / (1 + Math.exp(-v));
+  const $ = id => document.getElementById(id);
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  for (const box of document.querySelectorAll(".chips[data-var]")) {
+    const v = +box.dataset.var;
+    box.innerHTML = VARS[v].opts.map((o, i) =>
+      `<label><input type="radio" name="v${v}" value="${i}" id="v${v}-${i}"><span>${o}</span></label>`).join("");
+  }
+  const exBox = document.querySelector(".ex");
+  exBox.insertAdjacentHTML("beforeend", EXAMPLES.map((e, i) => `<button type="button" data-ex="${i}">${e.label}</button>`).join(""));
+  $("rows").innerHTML = ORDER.map(m => `<li class="${m === "Logistic regression" ? "classic" : ""}"><div class="nm">${m}<small>test AUROC ${AUROC[m]}</small></div><div class="bar"><i data-m="${m}" style="width:0"></i></div><div class="pc" data-p="${m}">…</div></li>`).join("");
+
+  function syncInputs() {
+    x.forEach((val, v) => { const el = $(`v${v}-${val}`); if (el) el.checked = true; });
+  }
+  function render() {
+    if (!P) return;
+    const lg = P.logits(x);
+    const prob = {};
+    for (const m of ORDER) prob[m] = sig(lg[m]);
+    $("mainNum").textContent = fmt(prob["MLP"]);
+    $("lrNum").textContent = fmt(prob["Logistic regression"]);
+    for (const m of ORDER) {
+      document.querySelector(`i[data-m="${m}"]`).style.width = (100 * prob[m]).toFixed(2) + "%";
+      document.querySelector(`[data-p="${m}"]`).textContent = fmt(prob[m]);
+    }
+    const vals = ORDER.map(m => prob[m]);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    $("peek").innerHTML = `MLP <b>${fmt(prob["MLP"])}</b> · LR <b>${fmt(prob["Logistic regression"])}</b><span class="rng"> · six models ${fmt(lo)} to ${fmt(hi)}</span>`;
+    $("spread").textContent = hi - lo < 0.02
+      ? `The six models agree: ${fmt(lo)} to ${fmt(hi)}.`
+      : `The six models range from ${fmt(lo)} to ${fmt(hi)}.`;
+    const c = A.counts[x.join("-")];
+    $("observed").textContent = c
+      ? `In the Brazilian data, ${c[0].toLocaleString("en-US")} ${c[0] === 1 ? "woman" : "women"} had exactly these findings; ${c[1]} had an ectopic pregnancy (${(100 * c[1] / c[0]).toFixed(0)}%).`
+      : "No woman in the Brazilian data had exactly these findings, so every model is extrapolating here.";
+    renderWoman();
+  }
+  $("form").addEventListener("change", e => {
+    const t = e.target;
+    if (t.type !== "radio") return;
+    x[+t.name.slice(1)] = +t.value;
+    if (x[0] === 0 && woman.prior_ep === 1) { woman.prior_ep = 0; $("hEp").checked = false; }
+    picked = null;
+    render();
+  });
+  $("form").addEventListener("submit", e => e.preventDefault());
+  exBox.addEventListener("click", e => {
+    const b = e.target.closest("button[data-ex]");
+    if (!b) return;
+    x = EXAMPLES[+b.dataset.ex].x.slice();
+    picked = null;
+    syncInputs(); render();
+  });
+  syncInputs();
+  // the small bar at the bottom shows the Phase 1 risk while the form is on screen but the large result is not
+  let bigSeen = true, appSeen = true;
+  const peekState = () => $("peek").classList.toggle("on", !bigSeen && appSeen && P !== null);
+  const peekBig = new IntersectionObserver(([e]) => { bigSeen = e.isIntersecting; peekState(); });
+  const peekApp = new IntersectionObserver(([e]) => { appSeen = e.isIntersecting; peekState(); });
+  peekBig.observe(document.querySelector(".big"));
+  peekApp.observe($("form"));
+
+  // ===================== Phase 2 (simulated) =====================
+  const P2 = window.EPPhase2;
+  let B2 = null, T = null, lrLocal = null, lrUpdate = null, patP1 = null;
+  const built = {};
+  let current = null, picked = null, nLocal = 500, busy = false;
+  const woman = {age: 27, gravidity: 3, parity: 1, abortion_hx: 0, surgery_hx: 0, prior_ep: 0, residence: 0, occupation: 0};
+
+  function cohort(key) {
+    if (!built[key]) built[key] = P2.unpack(B2.cohorts[key]);
+    return built[key];
+  }
+  function phase1Patterns() {
+    patP1 = {};
+    for (const m of ORDER) patP1[m] = new Float64Array(168);
+    for (let r = 0; r < 2; r++) for (let s = 0; s < 4; s++) for (let t = 0; t < 7; t++) for (let h = 0; h < 3; h++) {
+      const lg = P.logits([r, s, t, h]);
+      for (const m of ORDER) patP1[m][P2.pat4(r, s, t, h)] = lg[m];
+    }
+  }
+  const prevalence = () => current ? current.prev : 0.085;
+  function womanRow() {
+    return Object.assign({risk: x[0], symptoms: x[1], tvus: x[2], hcg: x[3], ectopic: 0}, woman);
+  }
+  function syncWoman() {
+    $("hAge").value = woman.age; $("hGrav").value = woman.gravidity; $("hPar").value = woman.parity;
+    $("hAb").checked = !!woman.abortion_hx; $("hSu").checked = !!woman.surgery_hx; $("hEp").checked = !!woman.prior_ep;
+    document.querySelectorAll("[data-res]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.res === woman.residence)));
+    document.querySelectorAll("[data-occ]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.occ === woman.occupation)));
+  }
+  function stepCLogit(m, r) {
+    if (m === "Logistic regression") return lrLocal ? lrLocal(r) : NaN;
+    return T && T.archs.indexOf(m) >= 0 ? T.logit(m, r) : NaN;
+  }
+  function renderWoman() {
+    if (!B2 || !P) return;
+    const r = womanRow(), prev = prevalence();
+    $("findings").textContent = "First-visit findings, set in the form above: risk factor " + VARS[0].opts[x[0]].toLowerCase()
+      + " · " + VARS[1].opts[x[1]].toLowerCase() + " · " + VARS[2].opts[x[2]].toLowerCase() + " · hCG " + VARS[3].opts[x[3]].toLowerCase() + ".";
+    const z = P2.trueLogit(B2.oracle, prev, r, true), z1 = P2.trueLogit(B2.oracle, prev, r, false);
+    $("trueNum").textContent = isNaN(z) ? "not defined" : fmt(sig(z));
+    $("trueP1").textContent = isNaN(z1) ? "not defined" : fmt(sig(z1));
+    const p1lr = P2.clipLogit(sig(patP1["Logistic regression"][P2.pat4(r.risk, r.symptoms, r.tvus, r.hcg)]));
+    const rows = TABLE_ORDER.map(m => {
+      const a = sig(patP1[m][P2.pat4(r.risk, r.symptoms, r.tvus, r.hcg)]), b = stepCLogit(m, r);
+      const label = m === "Logistic regression" ? "Logistic regression (Step C: refitted on all variables)" : m;
+      const bc = isNaN(b) ? `<td class="na">${T || m === "Logistic regression" ? "—" : "load the models"}</td>` : `<td>${fmt(sig(b))}</td>`;
+      return `<tr><td>${label}</td><td>${fmt(a)}</td>${bc}</tr>`;
+    });
+    rows.push(`<tr><td>Logistic regression, update (Phase 1 + history)</td><td class="na">—</td><td>${lrUpdate ? fmt(sig(lrUpdate(r, p1lr))) : "—"}</td></tr>`);
+    $("womanRows").innerHTML = rows.join("");
+    const o = $("outcome");
+    if (picked && picked.outcome !== null) {
+      o.hidden = false;
+      o.className = "outcome " + (picked.outcome ? "yes" : "no");
+      o.textContent = picked.outcome ? "In the data: ectopic pregnancy" : "In the data: no ectopic pregnancy";
+    } else o.hidden = true;
+  }
+  function readWoman() {
+    const num = (id, lo, hi, d) => { const v = Math.round(+$(id).value); return isFinite(v) && $(id).value !== "" ? Math.max(lo, Math.min(hi, v)) : d; };
+    woman.age = num("hAge", 15, 50, 27); woman.gravidity = num("hGrav", 1, 20, 3); woman.parity = num("hPar", 0, 18, 1);
+    woman.abortion_hx = $("hAb").checked ? 1 : 0; woman.surgery_hx = $("hSu").checked ? 1 : 0;
+    const ep = $("hEp").checked ? 1 : 0;
+    if (ep && !woman.prior_ep && x[0] === 0) { x[0] = 1; syncInputs(); }   // a previous ectopic pregnancy is a risk factor
+    woman.prior_ep = ep;
+    picked = null;
+    render();
+  }
+  for (const id of ["hAge", "hGrav", "hPar", "hAb", "hSu", "hEp"]) $(id).addEventListener("input", readWoman);
+  document.querySelectorAll("[data-res]").forEach(b => b.addEventListener("click", () => { woman.residence = +b.dataset.res; picked = null; syncWoman(); render(); }));
+  document.querySelectorAll("[data-occ]").forEach(b => b.addEventListener("click", () => { woman.occupation = +b.dataset.occ; picked = null; syncWoman(); render(); }));
+  $("pick").addEventListener("click", () => {
+    if (!B2) return;
+    if (!current) selectBuiltin("A");
+    const c = current.test, i = Math.floor(Math.random() * c.n), r = P2.row(c, i);
+    x = [r.risk, r.symptoms, r.tvus, r.hcg];
+    for (const k of Object.keys(woman)) woman[k] = r[k];
+    picked = {outcome: c.hasOutcome ? r.ectopic : null};
+    syncInputs(); syncWoman(); render();
+  });
+
+  // ---- whole-cohort table
+  function fmtMetric(v, d) { return isFinite(v) ? v.toFixed(d) : "—"; }
+  async function cohortTable() {
+    if (!current || !P) return;
+    const c = current.test, note = $("cohortNote");
+    if (!c.hasOutcome) { $("cohortRows").innerHTML = ""; note.textContent = "This file has no ectopic column, so the models cannot be measured on it; you can still pick women from it."; return; }
+    const prev = current.prev, rowsOut = [];
+    const groups = [
+      ["Best possible: the true risk", [
+        ["True risk, all variables", i => P2.trueLogit(B2.oracle, prev, P2.row(c, i), true)],
+        ["True risk, four findings only", i => P2.trueLogit(B2.oracle, prev, P2.row(c, i), false)]]],
+      ["Step A: Phase 1 models, unchanged", TABLE_ORDER.map(m => [m, i => patP1[m][P2.pat4(c.risk[i], c.symptoms[i], c.tvus[i], c.hcg[i])]])],
+      ["Step C: with Kabul history, 1,200 local records", [
+        ["Logistic regression, all variables", i => lrLocal(P2.row(c, i))],
+        ["Logistic regression, update", i => {
+          const r = P2.row(c, i);
+          return lrUpdate(r, P2.clipLogit(sig(patP1["Logistic regression"][P2.pat4(r.risk, r.symptoms, r.tvus, r.hcg)])));
+        }]].concat(T ? T.archs.map(m => [m + ", transfer learning", i => T.logit(m, P2.row(c, i))]) : [])],
+    ];
+    note.textContent = "Computing on " + c.n.toLocaleString("en-US") + " women…";
+    let undefinedTrue = 0;
+    for (const [g, list] of groups) {
+      rowsOut.push(`<tr class="grp"><td colspan="5">${g}</td></tr>`);
+      for (const [name, f] of list) {
+        await tick();
+        const p = new Float64Array(c.n);
+        let bad = 0;
+        for (let i = 0; i < c.n; i++) { const z = f(i); if (isNaN(z)) { bad++; p[i] = NaN; } else p[i] = sig(z); }
+        if (bad) {
+          undefinedTrue = Math.max(undefinedTrue, bad);
+          rowsOut.push(`<tr><td>${name}</td><td class="na" colspan="4">not defined for ${bad.toLocaleString("en-US")} women whose findings no source woman had</td></tr>`);
+          continue;
+        }
+        const m = P2.metrics(c, p);
+        rowsOut.push(`<tr><td>${name}</td><td>${fmtMetric(m.auroc, 4)}</td><td>${fmtMetric(m.auroc_inc, 3)}</td><td>${fmtMetric(m.oe, 2)}</td><td>${fmtMetric(m.slope, 2)}</td></tr>`);
+        $("cohortRows").innerHTML = rowsOut.join("");
+      }
+    }
+    $("cohortRows").innerHTML = rowsOut.join("");
+    let ep = 0;
+    for (let i = 0; i < c.n; i++) ep += c.ectopic[i];
+    note.textContent = `${c.n.toLocaleString("en-US")} women, ${ep.toLocaleString("en-US")} with an ectopic pregnancy. Observed / expected above 1: the model predicted too few ectopic pregnancies.`
+      + (T ? "" : " Load the Phase 2 models to add the five deep transfer-learning models.");
+  }
+
+  // ---- data selection
+  function markCohort(key) {
+    document.querySelectorAll("[data-cohort]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cohort === key)));
+  }
+  function selectBuiltin(key) {
+    const test = cohort(key + "_test"), pool = cohort(key + "_pool");
+    current = {key: key, test: test, pool: pool, prev: B2.cohorts[key + "_test"].prev, label: "Scenario " + key};
+    markCohort(key);
+    let ep = 0;
+    for (let i = 0; i < test.n; i++) ep += test.ectopic[i];
+    $("cohortStatus").className = "status";
+    $("cohortStatus").textContent = `Scenario ${key} test cohort: ${test.n.toLocaleString("en-US")} synthetic women, ${ep.toLocaleString("en-US")} with an ectopic pregnancy (${(100 * ep / test.n).toFixed(1)}%). Local records for Step B come from a separate pool of ${pool.n.toLocaleString("en-US")}.`;
+    $("stepBRows").innerHTML = "";
+    $("stepBStatus").textContent = "An ideal slope and ratio are 1.";
+    renderWoman();
+    cohortTable();
+  }
+  document.querySelectorAll("[data-cohort]").forEach(b => b.addEventListener("click", () => { if (B2 && !busy) selectBuiltin(b.dataset.cohort); }));
+  $("csvFile").addEventListener("change", async e => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !B2 || busy) return;
+    try {
+      const c = P2.parseCSV(await f.text());
+      let ep = 0;
+      if (c.hasOutcome) for (let i = 0; i < c.n; i++) ep += c.ectopic[i];
+      const rate = c.hasOutcome ? ep / c.n : NaN;
+      const prev = c.hasOutcome && rate > 0.1175 ? 0.15 : 0.085;
+      current = {key: "file", test: c, pool: c, prev: prev, label: f.name};
+      markCohort("file");
+      $("cohortStatus").className = "status";
+      $("cohortStatus").textContent = `${f.name}: ${c.n.toLocaleString("en-US")} women` + (c.hasOutcome ? `, ${ep.toLocaleString("en-US")} with an ectopic pregnancy (${(100 * rate).toFixed(1)}%)` : "")
+        + `. True risks assume ${prev === 0.15 ? "15%" : "8.5%"}, the nearer scenario. Step B draws its local records from this file and measures on it.`;
+      $("stepBRows").innerHTML = "";
+      $("stepBStatus").textContent = "An ideal slope and ratio are 1.";
+      renderWoman();
+      cohortTable();
+    } catch (err) {
+      $("cohortStatus").className = "status err";
+      $("cohortStatus").textContent = "That file could not be read: " + err.message;
+    }
+  });
+
+  // ---- Step C deep models from phase2_models.json
+  function startPhase2Models(obj, source) {
+    try {
+      if (!obj || !obj.weights || !obj.hist || !obj.configs) throw new Error("this is not a phase2_models.json file");
+      const t = P2.makeTransfer(obj, window.EPModels);
+      let worst = 0;
+      if (obj.check) for (const m of t.archs) obj.check.rows.forEach((r, i) => { worst = Math.max(worst, Math.abs(t.logit(m, r) - obj.check.logits[m][i])); });
+      if (!obj.check || worst > 1e-3) throw new Error(obj.check ? `predictions differ from PyTorch by up to ${worst.toExponential(1)}` : "it has no check values");
+      T = t;
+      $("p2Status").className = "status ok";
+      $("p2Status").textContent = `Step C deep models loaded from ${source}: ${t.archs.join(", ")}. Their predictions match PyTorch's (largest difference ${worst.toExponential(1)}).`;
+      render();
+      if (current) cohortTable();
+    } catch (err) {
+      $("p2Status").className = "status err";
+      $("p2Status").textContent = "The Phase 2 models could not be used: " + err.message + ".";
+    }
+  }
+  $("p2File").addEventListener("change", async e => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !P) return;
+    try { startPhase2Models(JSON.parse(await f.text()), f.name); }
+    catch (err) { $("p2Status").className = "status err"; $("p2Status").textContent = "That file could not be read: " + err.message; }
+  });
+
+  // ---- Step B
+  document.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => {
+    nLocal = +b.dataset.n;
+    document.querySelectorAll("[data-n]").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  }));
+  $("runB").addEventListener("click", async () => {
+    if (!B2 || busy) return;
+    if (!current) selectBuiltin("B");
+    const {pool, test} = current;
+    if (!test.hasOutcome) { $("stepBStatus").textContent = "This file has no ectopic column, so recalibration is not possible."; return; }
+    busy = true;
+    $("runB").disabled = true;
+    const models = {}, before = {};
+    const L = (c, m) => { const o = new Float64Array(c.n); for (let i = 0; i < c.n; i++) o[i] = P2.clipLogit(sig(patP1[m][P2.pat4(c.risk[i], c.symptoms[i], c.tvus[i], c.hcg[i])])); return o; };
+    for (const m of TABLE_ORDER) {
+      models[m] = {poolL: L(pool, m), testL: L(test, m)};
+      before[m] = P2.calibration(test.ectopic, models[m].testL.map(sig));
+    }
+    const rnd = P2.rng((Math.random() * 4294967296) >>> 0), kept = [];
+    let skipped = 0;
+    for (let d = 0; d < 20; d++) {
+      $("stepBStatus").textContent = `Recalibrating with ${nLocal.toLocaleString("en-US")} local records: draw ${d + 1} of 20…`;
+      await tick();
+      const r = P2.recalDraw(pool, test, models, nLocal, rnd);
+      if (r) kept.push(r); else skipped++;
+    }
+    const s = P2.summarize(kept), f2 = v => v.toFixed(2);
+    $("stepBRows").innerHTML = TABLE_ORDER.map(m => s[m]
+      ? `<tr><td>${m}</td><td>${f2(before[m].slope)}</td><td>${f2(s[m].slope[0])} (${f2(s[m].slope[1])}–${f2(s[m].slope[2])})</td><td>${f2(before[m].oe)}</td><td>${f2(s[m].oe[0])} (${f2(s[m].oe[1])}–${f2(s[m].oe[2])})</td></tr>`
+      : `<tr><td>${m}</td><td colspan="4" class="na">no usable draw</td></tr>`).join("");
+    $("stepBStatus").textContent = `${kept.length} draws of ${nLocal.toLocaleString("en-US")} local records from ${current.label}` + (skipped ? `; ${skipped} skipped because they held no ectopic pregnancy` : "")
+      + ". An ideal slope and ratio are 1; a narrow 5th–95th range means the result no longer depends on luck.";
+    $("runB").disabled = false;
+    busy = false;
+  });
+
+  function startPhase2(b2) {
+    B2 = b2;
+    lrLocal = P2.prepareLR(B2.lr_local);
+    lrUpdate = P2.prepareLR(B2.lr_update);
+    phase1Patterns();
+    $("cohortStatus").textContent = "Choose a scenario, or load one of the synthetic_afghan_*.csv files from the results folder.";
+    syncWoman();
+    renderWoman();
+    const emb = $("ep-phase2-models");
+    if (emb) startPhase2Models(JSON.parse(emb.textContent), "this page");
+    else if (location.protocol !== "file:")
+      fetch("phase2_models.json").then(r => r.ok ? r.json() : null).then(o => { if (o) startPhase2Models(o, "the site"); }).catch(() => {});
+  }
+
+  function start(assets) {
+    A = assets;
+    P = window.EPModels.createPredictor(assets);
+    render();
+    const inl2 = $("ep-phase2");
+    if (inl2) startPhase2(JSON.parse(inl2.textContent));
+    else fetch("phase2_builtin.json").then(r => r.json()).then(startPhase2)
+      .catch(() => { $("cohortStatus").className = "status err"; $("cohortStatus").textContent = "The synthetic cohorts could not be loaded. Reload the page to try again."; });
+  }
+  async function load() {
+    const r = await fetch("demo_assets.json");
+    if (!r.ok) throw new Error(r.status);
+    if (!r.body || !r.body.getReader) return start(await r.json());
+    const reader = r.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      $("spread").textContent = `Loading the trained models: ${(got / 1048576).toFixed(1)} of ${ASSET_MB} MB…`;
+    }
+    const buf = new Uint8Array(got);
+    let o = 0;
+    for (const p of parts) { buf.set(p, o); o += p.length; }
+    start(JSON.parse(new TextDecoder().decode(buf)));
+  }
+  const inline = $("ep-assets");
+  if (inline) start(JSON.parse(inline.textContent));
+  else load().catch(() => { $("spread").textContent = "The model weights could not be loaded. Reload the page to try again."; });
+}
+</script>
+</body>
+</html>
